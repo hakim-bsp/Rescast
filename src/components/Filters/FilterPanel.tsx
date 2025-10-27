@@ -2,32 +2,29 @@ import { useState } from "react";
 import { X, Filter, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FilterState, ProjectStatus, Sector, Category } from "@/types/project";
-import { Checkbox } from "@/components/ui/checkbox";
+import { FilterState, Category } from "@/types";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useRequirements } from "@/hooks/useRequirements";
 
 interface FilterPanelProps {
   filters: FilterState;
-  onFiltersChange: (filters: FilterState) => void;
+  onFiltersChange: (filters: Partial<FilterState>) => void;
   onClearFilters: () => void;
   clients: string[];
-  regions: string[];
-  directors: string[];
-  estimators: string[];
 }
 
 export function FilterPanel({
   filters,
   onFiltersChange,
   onClearFilters,
-  clients,
-  regions,
-  directors,
-  estimators
+  clients
 }: FilterPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(["status", "sector"]);
+
+  // Fetch requirements data from API
+  const { categories, sectors, statuses, loading: requirementsLoading } = useRequirements();
 
   const toggleSection = (section: string) => {
     setExpandedSections(prev =>
@@ -37,27 +34,22 @@ export function FilterPanel({
     );
   };
 
-  const activeFilterCount = 
-    filters.status.length +
-    filters.sectors.length +
-    filters.categories.length +
-    filters.clients.length +
-    filters.regions.length +
-    filters.directors.length +
-    filters.estimators.length +
+  const activeFilterCount =
+    (filters.status ? 1 : 0) +
+    (filters.sectors ? 1 : 0) +
+    (filters.categories ? 1 : 0) +
+    (filters.clients ? 1 : 0) +
     (filters.searchText ? 1 : 0);
 
-  const statuses: ProjectStatus[] = ["À venir", "Non-déposé"];
-  const sectors: Sector[] = ["Eau", "Énergie", "Transport", "Maritme", "Nord"];
-  const categories: Category[] = ["A", "B", "C", "D", "E", "NB"];
-
-  const categoryColors: Record<Category, string> = {
+  const categoryColors: Record<string, string> = {
     "A": "bg-green-500",
     "B": "bg-blue-500",
     "C": "bg-yellow-500",
     "D": "bg-orange-500",
     "E": "bg-red-500",
-    "NB": "bg-gray-500"
+    "NB": "bg-gray-500",
+    "W": "bg-purple-500",
+    "L": "bg-indigo-500"
   };
 
   if (!isOpen) {
@@ -94,7 +86,7 @@ export function FilterPanel({
           <Input
             placeholder="Search projects..."
             value={filters.searchText}
-            onChange={(e) => onFiltersChange({ ...filters, searchText: e.target.value })}
+            onChange={(e) => onFiltersChange({ searchText: e.target.value })}
             className="mt-2"
           />
         </div>
@@ -105,27 +97,22 @@ export function FilterPanel({
           isExpanded={expandedSections.includes("status")}
           onToggle={() => toggleSection("status")}
         >
-          <div className="space-y-2">
-            {statuses.map(status => (
-              <div key={status} className="flex items-center gap-2">
-                <Checkbox
-                  id={`status-${status}`}
-                  checked={filters.status.includes(status)}
-                  onCheckedChange={(checked) => {
-                    onFiltersChange({
-                      ...filters,
-                      status: checked
-                        ? [...filters.status, status]
-                        : filters.status.filter(s => s !== status)
-                    });
-                  }}
-                />
-                <Label htmlFor={`status-${status}`} className="cursor-pointer">
-                  {status}
-                </Label>
-              </div>
-            ))}
-          </div>
+          {requirementsLoading ? (
+            <div className="text-sm text-muted-foreground">Loading statuses...</div>
+          ) : (
+            <select
+              value={filters.status}
+              onChange={(e) => onFiltersChange({ status: e.target.value })}
+              className="w-full p-2 border rounded-md bg-background"
+            >
+              <option value="">All Statuses</option>
+              {statuses.map((status) => (
+                <option key={status.id} value={status.id}>
+                  {status.label}
+                </option>
+              ))}
+            </select>
+          )}
         </FilterSection>
 
         {/* Sector Filter */}
@@ -134,27 +121,22 @@ export function FilterPanel({
           isExpanded={expandedSections.includes("sector")}
           onToggle={() => toggleSection("sector")}
         >
-          <div className="space-y-2">
-            {sectors.map(sector => (
-              <div key={sector} className="flex items-center gap-2">
-                <Checkbox
-                  id={`sector-${sector}`}
-                  checked={filters.sectors.includes(sector)}
-                  onCheckedChange={(checked) => {
-                    onFiltersChange({
-                      ...filters,
-                      sectors: checked
-                        ? [...filters.sectors, sector]
-                        : filters.sectors.filter(s => s !== sector)
-                    });
-                  }}
-                />
-                <Label htmlFor={`sector-${sector}`} className="cursor-pointer">
-                  {sector}
-                </Label>
-              </div>
-            ))}
-          </div>
+          {requirementsLoading ? (
+            <div className="text-sm text-muted-foreground">Loading sectors...</div>
+          ) : (
+            <select
+              value={filters.sectors}
+              onChange={(e) => onFiltersChange({ sectors: e.target.value })}
+              className="w-full p-2 border rounded-md bg-background"
+            >
+              <option value="">All Sectors</option>
+              {sectors.map((sector) => (
+                <option key={sector.id} value={sector.id}>
+                  {sector.label}
+                </option>
+              ))}
+            </select>
+          )}
         </FilterSection>
 
         {/* Category Filter */}
@@ -163,57 +145,23 @@ export function FilterPanel({
           isExpanded={expandedSections.includes("category")}
           onToggle={() => toggleSection("category")}
         >
-          <div className="space-y-2">
-            {categories.map(category => (
-              <div key={category} className="flex items-center gap-2">
-                <Checkbox
-                  id={`category-${category}`}
-                  checked={filters.categories.includes(category)}
-                  onCheckedChange={(checked) => {
-                    onFiltersChange({
-                      ...filters,
-                      categories: checked
-                        ? [...filters.categories, category]
-                        : filters.categories.filter(c => c !== category)
-                    });
-                  }}
-                />
-                <Label htmlFor={`category-${category}`} className="flex items-center gap-2 cursor-pointer">
-                  <span className={cn("h-3 w-3 rounded-full", categoryColors[category])} />
-                  {category}
-                </Label>
-              </div>
-            ))}
-          </div>
-        </FilterSection>
-
-        {/* Client Filter */}
-        <FilterSection
-          title="Client"
-          isExpanded={expandedSections.includes("client")}
-          onToggle={() => toggleSection("client")}
-        >
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {clients.map(client => (
-              <div key={client} className="flex items-center gap-2">
-                <Checkbox
-                  id={`client-${client}`}
-                  checked={filters.clients.includes(client)}
-                  onCheckedChange={(checked) => {
-                    onFiltersChange({
-                      ...filters,
-                      clients: checked
-                        ? [...filters.clients, client]
-                        : filters.clients.filter(c => c !== client)
-                    });
-                  }}
-                />
-                <Label htmlFor={`client-${client}`} className="cursor-pointer text-sm">
-                  {client}
-                </Label>
-              </div>
-            ))}
-          </div>
+          {requirementsLoading ? (
+            <div className="text-sm text-muted-foreground">Loading categories...</div>
+          ) : (
+            <select
+              value={filters.categories}
+              onChange={(e) => onFiltersChange({ categories: e.target.value })}
+              className="w-full p-2 border rounded-md bg-background"
+            >
+              <option value="">All Categories</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  <span className={cn("inline-block h-2 w-2 rounded-full mr-2", categoryColors[category.label])} />
+                  {category.label}
+                </option>
+              ))}
+            </select>
+          )}
         </FilterSection>
 
         <div className="pt-4 border-t">

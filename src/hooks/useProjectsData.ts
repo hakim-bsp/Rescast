@@ -1,21 +1,14 @@
-import { useState, useMemo, useEffect } from "react";
-import { Project, FilterState } from "@/types/project";
+import { useState, useEffect, useCallback } from "react";
+import { Project, FilterState } from "@/types";
 import { fetchProjects } from "@/services/projectsService";
 
 const initialFilters: FilterState = {
-  status: [],
-  sectors: [],
-  categories: [],
-  clients: [],
-  regions: [],
-  directors: [],
-  estimators: [],
-  amountRange: [0, 400],
-  partCRTRange: [0, 1],
-  ponderationRange: [0, 1],
-  periodeAO: [],
-  quarters: [],
-  searchText: ""
+  status: "",
+  sectors: "",
+  categories: "",
+  clients: "",
+  searchText: "",
+  page: 1
 };
 
 export function useProjectsData() {
@@ -23,91 +16,50 @@ export function useProjectsData() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<FilterState>(initialFilters);
 
+  // Fetch projects whenever filters change (server-side filtering)
   useEffect(() => {
     const loadProjects = async () => {
-      setLoading(true);
-      const data = await fetchProjects();
-      setProjects(data);
-      setLoading(false);
+      try {
+        setLoading(true);
+        const data = await fetchProjects(
+          filters.page,
+          filters.searchText,
+          filters.status,
+          filters.categories,
+          filters.sectors,
+          filters.clients
+        );
+        setProjects(data);
+      } catch (error) {
+        console.error("Error loading projects:", error);
+        setProjects([]);
+      } finally {
+        setLoading(false);
+      }
     };
-    
+
     loadProjects();
+  }, [filters]);
+
+  // Update filters and reset to page 1
+  const updateFilters = useCallback((newFilters: Partial<FilterState>) => {
+    setFilters(prev => ({
+      ...prev,
+      ...newFilters,
+      // Reset to page 1 when filters change (unless page is explicitly set)
+      page: newFilters.page !== undefined ? newFilters.page : 1
+    }));
   }, []);
 
-  const filteredProjects = useMemo(() => {
-    return projects.filter(project => {
-      // Status filter
-      if (filters.status.length > 0 && !filters.status.includes(project.statut)) {
-        return false;
-      }
-
-      // Sector filter
-      if (filters.sectors.length > 0 && !filters.sectors.includes(project.secteur)) {
-        return false;
-      }
-
-      // Category filter
-      if (filters.categories.length > 0 && !filters.categories.includes(project.categorie)) {
-        return false;
-      }
-
-      // Client filter
-      if (filters.clients.length > 0 && !filters.clients.includes(project.client)) {
-        return false;
-      }
-
-      // Region filter
-      if (filters.regions.length > 0 && !filters.regions.includes(project.region)) {
-        return false;
-      }
-
-      // Director filter
-      if (filters.directors.length > 0 && !filters.directors.includes(project.directeur)) {
-        return false;
-      }
-
-      // Estimator filter
-      if (filters.estimators.length > 0 && !filters.estimators.includes(project.estimateurPrincipal)) {
-        return false;
-      }
-
-      // Amount range filter
-      if (project.montantM < filters.amountRange[0] || project.montantM > filters.amountRange[1]) {
-        return false;
-      }
-
-      // Part CRT range filter
-      if (project.partCRT < filters.partCRTRange[0] || project.partCRT > filters.partCRTRange[1]) {
-        return false;
-      }
-
-      // Ponderation range filter
-      if (project.ponderation < filters.ponderationRange[0] || project.ponderation > filters.ponderationRange[1]) {
-        return false;
-      }
-
-      // Search text
-      if (filters.searchText) {
-        const searchLower = filters.searchText.toLowerCase();
-        const matches = 
-          project.titreProjet.toLowerCase().includes(searchLower) ||
-          project.client.toLowerCase().includes(searchLower) ||
-          project.projetClient.toLowerCase().includes(searchLower) ||
-          project.noDossierInterne.toLowerCase().includes(searchLower);
-        
-        if (!matches) return false;
-      }
-
-      return true;
-    });
-  }, [projects, filters]);
+  const clearFilters = useCallback(() => {
+    setFilters(initialFilters);
+  }, []);
 
   return {
-    projects: filteredProjects,
-    allProjects: projects,
+    projects,
     filters,
-    setFilters,
-    clearFilters: () => setFilters(initialFilters),
+    setFilters: updateFilters,
+    clearFilters,
     loading
   };
 }

@@ -1,12 +1,27 @@
-import { Project } from "@/types/project";
-import { generateMockProjects } from "@/utils/mockData";
+import { Project } from "@/types";
+import { getProjects } from "./ZohoService";
 
 /**
- * Simulates an API call to fetch projects with a 1 second delay
+ * Fetches projects from Zoho API
+ * @param page - Page number for pagination
+ * @param search_term - Search term to filter projects
+ * @param status - Status filter
+ * @param category - Category filter
+ * @param sector - Sector filter
+ * @param client - Client filter
  */
-export async function fetchProjects(): Promise<Project[]> {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
-  return generateMockProjects();
+export async function fetchProjects(
+  page: number = 1,
+  search_term: string = "",
+  status: string = "",
+  category: string = "",
+  sector: string = "",
+  client: string = ""
+): Promise<Project[]> {
+  try {
+    return await getProjects(page, search_term, status, category, sector, client);
+  } catch (error) {
+    console.error("Error fetching projects:", error);
+    throw error;
+  }
 }

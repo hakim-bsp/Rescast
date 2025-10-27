@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Project } from "@/types/project";
+import { Project } from "@/types";
 import { calculateSummaryData } from "@/utils/calculations";
 // import { KPICards } from "./KPICards";
 import { QuarterlySummaryTable } from "./QuarterlySummaryTable";

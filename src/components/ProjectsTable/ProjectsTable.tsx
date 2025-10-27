@@ -5,7 +5,7 @@ import {
   flexRender,
   ColumnDef
 } from "@tanstack/react-table";
-import { Project } from "@/types/project";
+import { Project } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface ProjectsTableProps {
@@ -15,6 +15,7 @@ interface ProjectsTableProps {
 
 export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
 
+  console.log(projects);
   const columns = useMemo<ColumnDef<Project>[]>(() => {
     const cols: ColumnDef<Project>[] = [
       {
@@ -40,6 +41,29 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         size: 100
       },
       {
+        accessorKey: "category",
+        header: "Catégorie",
+        cell: ({ row }) => {
+          const colors: Record<string, string> = {
+            "A": "bg-green-500",
+            "B": "bg-blue-500",
+            "C": "bg-yellow-500",
+            "D": "bg-orange-500",
+            "E": "bg-red-500",
+            "NB": "bg-gray-500",
+            "W": "bg-purple-500",
+            "L": "bg-indigo-500"
+          };
+          return (
+            <div className="flex items-center gap-2">
+              <span className={cn("h-3 w-3 rounded-full", colors[row.original.category])} />
+              <span>{row.original.category}</span>
+            </div>
+          );
+        },
+        size: 100
+      },
+      {
         accessorKey: "titreProjet",
         header: "TITRE DU PROJET",
         size: 400,
@@ -52,78 +76,32 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         size: 150
       },
       {
-        accessorKey: "categorie",
-        header: "Catégorie",
-        cell: ({ row }) => {
-          const colors: Record<string, string> = {
-            "A": "bg-green-500",
-            "B": "bg-blue-500",
-            "C": "bg-yellow-500",
-            "D": "bg-orange-500",
-            "E": "bg-red-500",
-            "NB": "bg-gray-500"
-          };
-          return (
-            <div className="flex items-center gap-2">
-              <span className={cn("h-3 w-3 rounded-full", colors[row.original.categorie])} />
-              <span>{row.original.categorie}</span>
-            </div>
-          );
-        },
-        size: 100
+        accessorKey: "noDossierInterne",
+        header: "NO DOSSIER",
+        size: 120
       },
       {
-        accessorKey: "montantM",
+        accessorKey: "montant",
         header: "MONTANT M$",
-        cell: ({ row }) => `${row.original.montantM.toFixed(2)}M$`,
-        size: 120
-      },
-      {
-        accessorKey: "estimeDuProjet",
-        header: "ESTIMÉ DU PROJET",
-        size: 150
-      },
-      {
-        accessorKey: "directeur",
-        header: "DIRECTEUR",
-        size: 150
-      },
-      {
-        accessorKey: "estimateurPrincipal",
-        header: "ESTIMATEUR PRINCIPAL",
-        size: 150
-      },
-      {
-        accessorKey: "region",
-        header: "Région",
-        size: 120
-      },
-      {
-        accessorKey: "periodeAO",
-        header: "Période AO",
-        size: 120
-      },
-      {
-        accessorKey: "dateRealisationAnticipee",
-        header: "DATE RÉALISATION",
+        cell: ({ row }) => `${row.original.montant.toFixed(2)}M$`,
         size: 120
       },
       {
         accessorKey: "partCRT",
         header: "Part CRT",
-        cell: ({ row }) => row.original.partCRT.toFixed(2),
+        cell: ({ row }) => `${row.original.partCRT.toFixed(0)}%`,
         size: 100
       },
       {
         accessorKey: "ponderation",
         header: "Pondération",
-        cell: ({ row }) => row.original.ponderation.toFixed(2),
+        cell: ({ row }) => `${row.original.ponderation.toFixed(0)}%`,
         size: 100
       },
       {
         accessorKey: "potentiel",
         header: "Potentiel",
-        cell: ({ row }) => `${row.original.potentiel}%`,
+        cell: ({ row }) => `${row.original.potentiel.toFixed(0)}%`,
         size: 100
       }
     ];
@@ -134,12 +112,14 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         const key = `${year}-Q${quarter}`;
         cols.push({
           id: key,
-          accessorFn: (row) => row.quarterly[key as keyof typeof row.quarterly],
+          accessorFn: (row) => {
+            const q = row.quarters.find(q => q.year === year && q.quart === `Q${quarter}`);
+            return q?.projection || 0;
+          },
           header: `${year} Q${quarter}`,
           cell: ({ getValue }) => {
-            const value = getValue();
-            if (value === "s") return <span className="text-success font-semibold">s</span>;
-            if (typeof value === "number" && value > 0) return value.toFixed(2);
+            const value = getValue() as number;
+            if (value > 0) return value.toFixed(2);
             return "";
           },
           size: 80

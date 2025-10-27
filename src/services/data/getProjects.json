@@ -1,0 +1,56 @@
+[
+  {
+    "id": "4929427000000025135",
+    "titreProjet": "Rivière‑des‑Prairies - Réhabilitatation du mur de soutènement rive droite au barrage Simon-Sicard",
+    "statut": "À venir",
+    "secteur": "Énergie",
+    "category": "A",
+    "noDossierInterne": "",
+    "partCRT": 100.0,
+    "ponderation": 25.0,
+    "potentiel": 100.0,
+    "montant": 12.5,
+    "client": "ENTRETIEN ROUTIER D. BOULAIS INC",
+    "quarters": [
+      { "id": "4929427000000025071", "year": 2025, "quart": "Q1", "projection": 0.0 },
+      { "id": "4929427000000025075", "year": 2025, "quart": "Q2", "projection": 0.0 },
+      { "id": "4929427000000025079", "year": 2025, "quart": "Q3", "projection": 0.0 },
+      { "id": "4929427000000025083", "year": 2025, "quart": "Q4", "projection": 5.0 },
+      { "id": "4929427000000025087", "year": 2026, "quart": "Q1", "projection": 0.0 },
+      { "id": "4929427000000025091", "year": 2026, "quart": "Q2", "projection": 1.0 },
+      { "id": "4929427000000025095", "year": 2026, "quart": "Q3", "projection": 1.0 },
+      { "id": "4929427000000025099", "year": 2026, "quart": "Q4", "projection": 1.0 },
+      { "id": "4929427000000025103", "year": 2027, "quart": "Q1", "projection": 1.0 },
+      { "id": "4929427000000025107", "year": 2027, "quart": "Q2", "projection": 1.0 },
+      { "id": "4929427000000025111", "year": 2027, "quart": "Q3", "projection": 1.0 },
+      { "id": "4929427000000025115", "year": 2027, "quart": "Q4", "projection": 1.0 },
+      { "id": "4929427000000025119", "year": 2028, "quart": "Q1", "projection": 1.0 },
+      { "id": "4929427000000025123", "year": 2028, "quart": "Q2", "projection": 1.0 },
+      { "id": "4929427000000025127", "year": 2028, "quart": "Q3", "projection": 1.0 },
+      { "id": "4929427000000025131", "year": 2028, "quart": "Q4", "projection": 1.0 }
+    ]
+  },
+  {
+    "id": "4929427000000025067",
+    "titreProjet": "Ligne Bleu - structures auxillaires (SA1)",
+    "statut": "À venir",
+    "secteur": "Transport",
+    "category": "B",
+    "noDossierInterne": "",
+    "partCRT": 100.0,
+    "ponderation": 25.0,
+    "potentiel": 100.0,
+    "montant": 12.5,
+    "client": "GEO DATA SOLUTIONS GDS INC.",
+    "quarters": [
+      { "id": "4929427000000025051", "year": 2028, "quart": "Q1", "projection": 2.0 },
+      { "id": "4929427000000025055", "year": 2028, "quart": "Q2", "projection": 2.0 },
+      { "id": "4929427000000025059", "year": 2028, "quart": "Q3", "projection": 2.0 },
+      { "id": "4929427000000025063", "year": 2028, "quart": "Q4", "projection": 2.0 },
+      { "id": "4929427000000025139", "year": 2029, "quart": "Q1", "projection": 2.0 },
+      { "id": "4929427000000025143", "year": 2029, "quart": "Q2", "projection": 2.0 },
+      { "id": "4929427000000025147", "year": 2029, "quart": "Q3", "projection": 2.0 },
+      { "id": "4929427000000025151", "year": 2029, "quart": "Q4", "projection": 2.0 }
+    ]
+  }
+]

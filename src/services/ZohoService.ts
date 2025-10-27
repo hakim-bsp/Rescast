@@ -1,7 +1,8 @@
-import { type Row } from "@/types"
+import { type ApiProject, type ApiRequirements } from "@/types"
 
 const ZOHO_DOMAIN = "https://creatorapp.zoho.com";
-const GET_ROWS = "GET_ROWS";
+const GET_PROJECTS = "GET_PROJECTS";
+const GET_REQUIREMENTS = "GET_REQUIREMENTS";
 
 async function ZohoInvokeApi(config: any) {
     try {
@@ -24,10 +25,17 @@ async function openUrl(direction: string) {
     });
 }
 
-export async function getRows(page: number, search_term: string): Promise<Row[]> {
-    const queryString = `page=${encodeURIComponent(page)}&search=${encodeURIComponent(search_term)}`;
+export async function getProjects(page: number, search_term: string, status: string, category: string, sector: string, client: string): Promise<ApiProject[]> {
+    const queryString = `page=${encodeURIComponent(page)}&search_term=${encodeURIComponent(search_term)}&status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&sector=${encodeURIComponent(sector)}&client=${encodeURIComponent(client)}`;
     return ZohoInvokeApi({
-       api_name: `${GET_ROWS}?${queryString}`,
+       api_name: `${GET_PROJECTS}?${queryString}`,
+       http_method: "GET"
+    });
+}
+
+export async function getRequirements(): Promise<ApiRequirements> {
+    return ZohoInvokeApi({
+       api_name: GET_REQUIREMENTS,
        http_method: "GET"
     });
 }

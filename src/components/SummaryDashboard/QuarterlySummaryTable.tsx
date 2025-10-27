@@ -1,4 +1,4 @@
-import { SummaryData } from "@/types/project";
+import { SummaryData } from "@/utils/calculations";
 import { cn } from "@/lib/utils";
 
 interface QuarterlySummaryTableProps {

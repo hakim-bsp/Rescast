@@ -1,45 +1,27 @@
 import * as XLSX from "xlsx";
-import { Project } from "@/types/project";
+import { Project } from "@/types";
 
 export function exportToExcel(projects: Project[]) {
   // Flatten the data for Excel
   const flatData = projects.map(project => {
     const base: any = {
+      "ID": project.id,
       "STATUT": project.statut,
       "Secteur": project.secteur,
+      "Catégorie": project.category,
       "No dossier interne": project.noDossierInterne,
       "TITRE DU PROJET": project.titreProjet,
       "CLIENT": project.client,
-      "Région": project.region,
-      "# PROJET CLIENT": project.projetClient,
-      "SENC JV": project.sencJV,
-      "Mode contractuel": project.modeContractuel,
-      "Contact Client": project.contactClient,
-      "ESTIMÉ DU PROJET": project.estimeDuProjet,
-      "MONTANT M$": project.montantM,
-      "Part CRT": project.partCRT,
-      "Pondération": project.ponderation,
-      "Potentiel": project.potentiel,
-      "MONTANT M$ (Weighted)": project.montantMWeighted,
-      "NB": project.nb,
-      "DIRECTEUR": project.directeur,
-      "ESTIMATEUR PRINCIPAL": project.estimateurPrincipal,
-      "AIDES": project.aides,
-      "VISITE": project.visite,
-      "SECRÉTARIAT": project.secretariat,
-      "Période AO": project.periodeAO,
-      "Effort de soumission": project.effortDeSoumission,
-      "Début des travaux": project.debutDesTravaux,
-      "Fin des travaux": project.finDesTravaux,
-      "DATE DE RÉALISATION ANTICIPÉE": project.dateRealisationAnticipee,
-      "Catégorie": project.categorie,
-      "Provenance du lead": project.provenanceDuLead,
-      "Responsable de Lead": project.responsableDeLead
+      "MONTANT M$": project.montant,
+      "Part CRT": `${project.partCRT.toFixed(0)}%`,
+      "Pondération": `${project.ponderation.toFixed(0)}%`,
+      "Potentiel": `${project.potentiel.toFixed(0)}%`
     };
 
-    // Add quarterly data
-    Object.entries(project.quarterly).forEach(([quarter, value]) => {
-      base[quarter] = value;
+    // Add quarterly data from quarters array
+    project.quarters.forEach(quarter => {
+      const key = `${quarter.year}-${quarter.quart}`;
+      base[key] = quarter.projection;
     });
 
     return base;
@@ -50,36 +32,17 @@ export function exportToExcel(projects: Project[]) {
 
   // Set column widths
   const colWidths = [
+    { wch: 20 }, // ID
     { wch: 12 }, // STATUT
-    { wch: 10 }, // Secteur
+    { wch: 15 }, // Secteur
+    { wch: 10 }, // Catégorie
     { wch: 15 }, // No dossier
     { wch: 40 }, // Titre
-    { wch: 20 }, // Client
-    { wch: 15 }, // Région
-    { wch: 15 }, // # Projet
-    { wch: 15 }, // SENC
-    { wch: 20 }, // Mode contractuel
-    { wch: 20 }, // Contact
-    { wch: 15 }, // Estimé
+    { wch: 25 }, // Client
     { wch: 12 }, // Montant
     { wch: 10 }, // Part CRT
     { wch: 12 }, // Pondération
-    { wch: 10 }, // Potentiel
-    { wch: 12 }, // Montant weighted
-    { wch: 8 },  // NB
-    { wch: 20 }, // Directeur
-    { wch: 20 }, // Estimateur
-    { wch: 30 }, // Aides
-    { wch: 8 },  // Visite
-    { wch: 20 }, // Secrétariat
-    { wch: 12 }, // Période AO
-    { wch: 15 }, // Effort
-    { wch: 12 }, // Début
-    { wch: 12 }, // Fin
-    { wch: 15 }, // Date réalisation
-    { wch: 10 }, // Catégorie
-    { wch: 20 }, // Provenance
-    { wch: 20 }  // Responsable
+    { wch: 10 }  // Potentiel
   ];
 
   // Add quarterly columns widths
