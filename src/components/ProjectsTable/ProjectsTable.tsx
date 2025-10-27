@@ -22,7 +22,7 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         header: "STATUT",
         cell: ({ row }) => (
           <span className={cn(
-            "px-2 py-1 rounded text-xs font-medium",
+            "px-2 py-1 rounded text-xs font-medium whitespace-nowrap",
             row.original.statut === "À venir"
               ? "bg-success/10 text-success"
               : "bg-muted text-muted-foreground"
@@ -30,7 +30,9 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
             {row.original.statut}
           </span>
         ),
-        size: 150
+        size: 120,
+        minSize: 120,
+        maxSize: 120
       },
       {
         accessorKey: "secteur",
@@ -40,7 +42,9 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
       {
         accessorKey: "titreProjet",
         header: "TITRE DU PROJET",
-        size: 300
+        size: 400,
+        minSize: 400,
+        maxSize: 600
       },
       {
         accessorKey: "client",
@@ -154,7 +158,7 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
 
   return (
     <div className="overflow-x-auto border rounded-lg">
-      <table className="w-full text-sm">
+      <table className="text-sm" style={{ tableLayout: "fixed", width: "100%" }}>
         <thead className="bg-accent sticky top-0 z-10">
           {table.getHeaderGroups().map(headerGroup => (
             <tr key={headerGroup.id}>
@@ -182,6 +186,7 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
               {row.getVisibleCells().map(cell => (
                 <td
                   key={cell.id}
+                  style={{ width: cell.column.getSize() }}
                   className="px-4 py-3 border-r last:border-r-0"
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

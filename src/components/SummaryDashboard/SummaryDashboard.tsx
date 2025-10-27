@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Project } from "@/types/project";
 import { calculateSummaryData } from "@/utils/calculations";
-import { KPICards } from "./KPICards";
+// import { KPICards } from "./KPICards";
 import { QuarterlySummaryTable } from "./QuarterlySummaryTable";
 
 interface SummaryDashboardProps {
@@ -14,12 +14,12 @@ export function SummaryDashboard({ projects, selectedYears }: SummaryDashboardPr
 
   return (
     <div className="space-y-8">
-      <KPICards
+{/*       <KPICards
         totalPotential={summaryData.totalPotential}
         activeProjects={summaryData.activeProjects}
         currentQuarterRevenue={summaryData.currentQuarterRevenue}
         corporateTarget={summaryData.corporateTarget}
-      />
+      /> */}
 
       <div>
         <h3 className="text-xl font-bold mb-4">Quarterly Revenue Forecast</h3>
