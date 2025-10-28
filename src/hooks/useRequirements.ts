@@ -33,6 +33,7 @@ export function useRequirements() {
     categories: requirements?.categories || [],
     sectors: requirements?.secteures || [], // Note: API uses "secteures"
     statuses: requirements?.statuses || [],
+    years: requirements?.years || [],
     loading,
     error
   };

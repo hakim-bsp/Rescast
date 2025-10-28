@@ -36,10 +36,16 @@ export interface ApiStatus {
   label: string;
 }
 
+export interface ApiYear {
+  id: string;
+  label: number;
+}
+
 export interface ApiRequirements {
   categories: ApiCategory[];
   secteures: ApiSector[]; // Note: typo in API response "secteures"
   statuses: ApiStatus[];
+  years: ApiYear[];
 }
 
 export type Project = ApiProject;

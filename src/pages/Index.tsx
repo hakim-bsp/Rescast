@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { TabNavigation } from "@/components/Layout/TabNavigation";
 import { YearSelector } from "@/components/Layout/YearSelector";
 import { ProjectsTable } from "@/components/ProjectsTable/ProjectsTable";
@@ -6,20 +6,36 @@ import { SummaryDashboard } from "@/components/SummaryDashboard/SummaryDashboard
 import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/Filters/FilterPanel";
 import { useProjectsData } from "@/hooks/useProjectsData";
+import { useRequirements } from "@/hooks/useRequirements";
 import { exportToExcel } from "@/utils/exportToExcel";
 import toast, { Toaster } from "react-hot-toast";
 import { Download } from "lucide-react";
 
-const AVAILABLE_YEARS = [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032];
 const CURRENT_YEAR = new Date().getFullYear();
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"projects" | "summary">("projects");
   const { projects, filters, setFilters, clearFilters, loading } = useProjectsData();
-  const [selectedYears, setSelectedYears] = useState<number[]>(() => {
-    // Default to current year and next 2 years
-    return AVAILABLE_YEARS.filter(y => y >= CURRENT_YEAR && y <= CURRENT_YEAR + 2);
-  });
+  const { years, loading: requirementsLoading } = useRequirements();
+
+  // Extract available years from API data
+  const availableYears = useMemo(() =>
+    years.map(y => y.label).sort((a, b) => a - b),
+    [years]
+  );
+
+  const [selectedYears, setSelectedYears] = useState<number[]>([]);
+
+  // Set default selected years when available years are loaded
+  useEffect(() => {
+    if (availableYears.length > 0 && selectedYears.length === 0) {
+      // Default to current year and next 2 years
+      const defaultYears = availableYears.filter(y => y >= CURRENT_YEAR && y <= CURRENT_YEAR + 2);
+      if (defaultYears.length > 0) {
+        setSelectedYears(defaultYears);
+      }
+    }
+  }, [availableYears, selectedYears]);
 
   const handleExport = () => {
     try {
@@ -55,7 +71,7 @@ const Index = () => {
             </div>
 
             <YearSelector
-              availableYears={AVAILABLE_YEARS}
+              availableYears={availableYears}
               selectedYears={selectedYears}
               onYearsChange={setSelectedYears}
             />
@@ -86,7 +102,7 @@ const Index = () => {
         ) : (
           <div className="space-y-6">
             <YearSelector
-              availableYears={AVAILABLE_YEARS}
+              availableYears={availableYears}
               selectedYears={selectedYears}
               onYearsChange={setSelectedYears}
             />
