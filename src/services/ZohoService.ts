@@ -25,8 +25,8 @@ async function openUrl(direction: string) {
     });
 }
 
-export async function getProjects(page: number, search_term: string, status: string, category: string, sector: string, client: string): Promise<ApiProject[]> {
-    const queryString = `page=${encodeURIComponent(page)}&search_term=${encodeURIComponent(search_term)}&status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&sector=${encodeURIComponent(sector)}&client=${encodeURIComponent(client)}`;
+export async function getProjects(page: number, search_term: string, status: string, category: string, sector: string): Promise<ApiProject[]> {
+    const queryString = `page=${encodeURIComponent(page)}&search_term=${encodeURIComponent(search_term)}&status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&sector=${encodeURIComponent(sector)}`;
     return ZohoInvokeApi({
        api_name: `${GET_PROJECTS}?${queryString}`,
        http_method: "GET"

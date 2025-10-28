@@ -50,7 +50,6 @@ export interface FilterState {
   status: string; // Single status for API filtering
   sectors: string; // Single sector for API filtering
   categories: string; // Single category for API filtering
-  clients: string; // Single client for API filtering
   searchText: string;
   page: number; // For pagination
 }

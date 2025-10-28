@@ -21,9 +21,6 @@ const Index = () => {
     return AVAILABLE_YEARS.filter(y => y >= CURRENT_YEAR && y <= CURRENT_YEAR + 2);
   });
 
-  // Extract unique clients for the client filter dropdown
-  const uniqueClients = Array.from(new Set(projects.map(p => p.client))).sort();
-
   const handleExport = () => {
     try {
       exportToExcel(projects);
@@ -49,7 +46,6 @@ const Index = () => {
                   filters={filters}
                   onFiltersChange={setFilters}
                   onClearFilters={clearFilters}
-                  clients={uniqueClients}
                 />
                 <Button onClick={handleExport} variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />

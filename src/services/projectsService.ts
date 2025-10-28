@@ -8,18 +8,16 @@ import { getProjects } from "./ZohoService";
  * @param status - Status filter
  * @param category - Category filter
  * @param sector - Sector filter
- * @param client - Client filter
  */
 export async function fetchProjects(
   page: number = 1,
   search_term: string = "",
   status: string = "",
   category: string = "",
-  sector: string = "",
-  client: string = ""
+  sector: string = ""
 ): Promise<Project[]> {
   try {
-    return await getProjects(page, search_term, status, category, sector, client);
+    return await getProjects(page, search_term, status, category, sector);
   } catch (error) {
     console.error("Error fetching projects:", error);
     throw error;

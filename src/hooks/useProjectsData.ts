@@ -6,7 +6,6 @@ const initialFilters: FilterState = {
   status: "",
   sectors: "",
   categories: "",
-  clients: "",
   searchText: "",
   page: 1
 };
@@ -26,8 +25,7 @@ export function useProjectsData() {
           filters.searchText,
           filters.status,
           filters.categories,
-          filters.sectors,
-          filters.clients
+          filters.sectors
         );
         setProjects(data);
       } catch (error) {
