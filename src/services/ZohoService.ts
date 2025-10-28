@@ -3,6 +3,7 @@ import { type ApiProject, type ApiRequirements } from "@/types"
 const ZOHO_DOMAIN = "https://creatorapp.zoho.com";
 const GET_PROJECTS = "GET_PROJECTS";
 const GET_REQUIREMENTS = "GET_REQUIREMENTS";
+const GET_SUMMARY = "GET_SUMMARY ";
 
 async function ZohoInvokeApi(config: any) {
     try {
@@ -36,6 +37,13 @@ export async function getProjects(page: number, search_term: string, status: str
 export async function getRequirements(): Promise<ApiRequirements> {
     return ZohoInvokeApi({
        api_name: GET_REQUIREMENTS,
+       http_method: "GET"
+    });
+}
+
+export async function getSummary(): Promise<any> {
+    return ZohoInvokeApi({
+       api_name: GET_SUMMARY,
        http_method: "GET"
     });
 }
