@@ -1,8 +1,9 @@
-import { SummaryData } from "@/utils/calculations";
+import React from "react";
+import { ApiSummary } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface QuarterlySummaryTableProps {
-  summaryData: SummaryData;
+  summaryData: ApiSummary;
   selectedYears: number[];
 }
 
@@ -16,14 +17,21 @@ export function QuarterlySummaryTable({ summaryData, selectedYears }: QuarterlyS
     return "bg-green-300 text-green-900";
   };
 
+  // Helper to get value from API structure
+  const getValue = (yearlyData: any, year: number, quarter: number): number => {
+    const yearStr = year.toString();
+    const quarterKey = `Q${quarter}` as 'Q1' | 'Q2' | 'Q3' | 'Q4';
+    return yearlyData?.[yearStr]?.[quarterKey] || 0;
+  };
+
   const rows = [
-    { label: "Potentiel A", data: summaryData.categoryA, isCategory: true },
-    { label: "Potentiel B", data: summaryData.categoryB, isCategory: true },
-    { label: "Potentiel C", data: summaryData.categoryC, isCategory: true },
-    { label: "Revenus potentiels", data: summaryData.totalRevenues, isBold: true },
-    { label: "Revenus planifiés", data: summaryData.plannedRevenues, isBold: false },
-    { label: "Objectifs corporatifs", data: summaryData.corporateObjectives, isObjective: true },
-    { label: "Sommaire (ratio)", data: summaryData.summary, isSummary: true }
+    { label: "Potentiel A", data: summaryData.PotentielA, isCategory: true },
+    { label: "Potentiel B", data: summaryData.PotentielB, isCategory: true },
+    { label: "Potentiel C", data: summaryData.PotentielC, isCategory: true },
+    { label: "Revenus potentiels", data: summaryData.PotentielRevenue, isBold: true },
+    { label: "Revenus planifiés", data: summaryData.PlannedRevenue, isBold: false },
+    { label: "Objectifs corporatifs", data: summaryData.CorporateObjectives, isObjective: true },
+    { label: "Sommaire (ratio)", data: null, isSummary: true }
   ];
 
   return (
@@ -77,33 +85,57 @@ export function QuarterlySummaryTable({ summaryData, selectedYears }: QuarterlyS
               )}>
                 {row.label}
               </td>
-              {selectedYears.map(year => (
-                <>
-                  {[1, 2, 3, 4].map(q => {
-                    const key = `${year}-Q${q}` as keyof typeof row.data;
-                    const value = row.data[key];
-                    const numValue = typeof value === "number" ? value : 0;
-                    
-                    return (
+              {selectedYears.map(year => {
+                // Special handling for Sommaire row
+                if (row.isSummary) {
+                  // Calculate total of Revenus potentiels for this year
+                  const revenuTotal =
+                    getValue(summaryData.PotentielRevenue, year, 1) +
+                    getValue(summaryData.PotentielRevenue, year, 2) +
+                    getValue(summaryData.PotentielRevenue, year, 3) +
+                    getValue(summaryData.PotentielRevenue, year, 4);
+
+                  return (
+                    <React.Fragment key={year}>
                       <td
-                        key={key}
-                        className={cn(
-                          "px-2 py-3 text-center border-r",
-                          !row.isSummary && !row.isObjective && getHeatmapColor(numValue)
-                        )}
+                        colSpan={4}
+                        className="px-2 py-3 text-center border-r font-bold bg-primary/10"
                       >
-                        {row.isSummary
-                          ? numValue.toFixed(2)
-                          : row.isObjective
-                          ? numValue.toFixed(0)
-                          : numValue > 0
-                          ? numValue.toFixed(2)
-                          : ""}
+                        {revenuTotal.toFixed(2)}
                       </td>
-                    );
-                  })}
-                </>
-              ))}
+                    </React.Fragment>
+                  );
+                }
+
+                // Regular rows
+                return (
+                  <React.Fragment key={year}>
+                    {[1, 2, 3, 4].map(q => {
+                      let numValue = 0;
+
+                      if (row.data) {
+                        numValue = getValue(row.data, year, q);
+                      }
+
+                      return (
+                        <td
+                          key={`${year}-Q${q}`}
+                          className={cn(
+                            "px-2 py-3 text-center border-r",
+                            !row.isObjective && getHeatmapColor(numValue)
+                          )}
+                        >
+                          {row.isObjective
+                            ? numValue.toFixed(0)
+                            : numValue > 0
+                            ? numValue.toFixed(2)
+                            : ""}
+                        </td>
+                      );
+                    })}
+                  </React.Fragment>
+                );
+              })}
             </tr>
           ))}
         </tbody>

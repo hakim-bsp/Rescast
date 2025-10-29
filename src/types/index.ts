@@ -59,3 +59,26 @@ export interface FilterState {
   searchText: string;
   page: number; // For pagination
 }
+
+export interface QuarterlyData {
+  Q1: number;
+  Q2: number;
+  Q3: number;
+  Q4: number;
+}
+
+export interface YearlyQuarterlyData {
+  [year: string]: QuarterlyData;
+}
+
+export interface ApiSummary {
+  PotentielA: YearlyQuarterlyData;
+  PotentielB: YearlyQuarterlyData;
+  PotentielC: YearlyQuarterlyData;
+  PotentielRevenue: YearlyQuarterlyData;
+  PlannedRevenue: YearlyQuarterlyData;
+  CorporateObjectives: YearlyQuarterlyData;
+  totalNB: number;
+  totalRevenue: number;
+  totalNbRevenue: number;
+}

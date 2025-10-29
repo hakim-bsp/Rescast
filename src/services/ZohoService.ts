@@ -1,4 +1,4 @@
-import { type ApiProject, type ApiRequirements } from "@/types"
+import { type ApiProject, type ApiRequirements, type ApiSummary } from "@/types"
 
 const ZOHO_DOMAIN = "https://creatorapp.zoho.com";
 const GET_PROJECTS = "GET_PROJECTS";
@@ -41,7 +41,7 @@ export async function getRequirements(): Promise<ApiRequirements> {
     });
 }
 
-export async function getSummary(): Promise<any> {
+export async function getSummary(): Promise<ApiSummary> {
     return ZohoInvokeApi({
        api_name: GET_SUMMARY,
        http_method: "GET"

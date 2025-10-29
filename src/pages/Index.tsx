@@ -106,7 +106,7 @@ const Index = () => {
               selectedYears={selectedYears}
               onYearsChange={setSelectedYears}
             />
-            <SummaryDashboard projects={projects} selectedYears={selectedYears} />
+            <SummaryDashboard selectedYears={selectedYears} />
           </div>
         )}
       </main>
