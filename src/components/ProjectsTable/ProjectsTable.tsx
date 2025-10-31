@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   useReactTable,
   getCoreRowModel,
   flexRender,
-  ColumnDef
+  ColumnDef,
+  VisibilityState
 } from "@tanstack/react-table";
 import { Project } from "@/types";
 import { cn } from "@/lib/utils";
+import { ColumnVisibilityControl } from "./ColumnVisibilityControl";
 
 interface ProjectsTableProps {
   projects: Project[];
@@ -16,6 +18,25 @@ interface ProjectsTableProps {
 export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
 
   console.log(projects);
+
+  // Column visibility state with localStorage persistence
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
+    const saved = localStorage.getItem("projectsTableColumnVisibility");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return {};
+      }
+    }
+    return {};
+  });
+
+  // Persist column visibility to localStorage
+  useEffect(() => {
+    localStorage.setItem("projectsTableColumnVisibility", JSON.stringify(columnVisibility));
+  }, [columnVisibility]);
+
   const columns = useMemo<ColumnDef<Project>[]>(() => {
     const cols: ColumnDef<Project>[] = [
       {
@@ -133,13 +154,22 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
   const table = useReactTable({
     data: projects,
     columns,
-    getCoreRowModel: getCoreRowModel()
+    getCoreRowModel: getCoreRowModel(),
+    state: {
+      columnVisibility
+    },
+    onColumnVisibilityChange: setColumnVisibility,
+    enableHiding: true
   });
 
   return (
-    <div className="overflow-x-auto border rounded-lg">
-      <table className="text-sm" style={{ tableLayout: "fixed", width: "100%" }}>
-        <thead className="bg-accent sticky top-0 z-10">
+    <div className="space-y-4">
+      <div className="flex items-center justify-end">
+        <ColumnVisibilityControl table={table} />
+      </div>
+      <div className="overflow-x-auto border rounded-lg">
+        <table className="text-sm" style={{ tableLayout: "fixed", width: "100%" }}>
+          <thead className="bg-accent sticky top-0 z-10">
           {table.getHeaderGroups().map(headerGroup => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map(header => (
@@ -181,6 +211,7 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
           No projects found. Try adjusting your filters.
         </div>
       )}
+      </div>
     </div>
   );
 }
