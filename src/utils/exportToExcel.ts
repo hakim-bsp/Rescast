@@ -11,11 +11,18 @@ export function exportToExcel(projects: Project[]) {
       "Catégorie": project.category,
       "No dossier interne": project.noDossierInterne,
       "TITRE DU PROJET": project.titreProjet,
-      "CLIENT": project.client,
+      "CLIENT": project.client || "",
       "MONTANT M$": project.montant,
       "Part CRT": `${project.partCRT.toFixed(0)}%`,
       "Pondération": `${project.ponderation.toFixed(0)}%`,
-      "Potentiel": `${project.potentiel.toFixed(0)}%`
+      "Potentiel": `${project.potentiel.toFixed(0)}%`,
+      "Début Travaux": project.debutTravaux,
+      "Fin Travaux": project.finTravaux,
+      "NB": project.NB,
+      "Période AO": project.periodeAO,
+      "Estim. Projet M$": project.estimProjet,
+      "Région": project.Region,
+      "Mode Contractuel": project.contractuelle
     };
 
     // Add quarterly data from quarters array
@@ -42,7 +49,14 @@ export function exportToExcel(projects: Project[]) {
     { wch: 12 }, // Montant
     { wch: 10 }, // Part CRT
     { wch: 12 }, // Pondération
-    { wch: 10 }  // Potentiel
+    { wch: 10 }, // Potentiel
+    { wch: 15 }, // Début Travaux
+    { wch: 15 }, // Fin Travaux
+    { wch: 10 }, // NB
+    { wch: 15 }, // Période AO
+    { wch: 15 }, // Estim. Projet M$
+    { wch: 15 }, // Région
+    { wch: 18 }  // Mode Contractuel
   ];
 
   // Add quarterly columns widths

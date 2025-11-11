@@ -17,7 +17,14 @@ export interface ApiProject {
   ponderation: number;
   potentiel: number;
   montant: number;
-  client: string;
+  debutTravaux: string;
+  finTravaux: string;
+  NB: string;
+  periodeAO: string;
+  estimProjet: number;
+  Region: string;
+  contractuelle: string;
+  client?: string; // Made optional in case it's not always present
   quarters: ApiQuarter[];
 }
 

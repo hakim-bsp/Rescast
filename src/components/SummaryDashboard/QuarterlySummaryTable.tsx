@@ -75,13 +75,15 @@ export function QuarterlySummaryTable({ summaryData, selectedYears }: QuarterlyS
               className={cn(
                 "hover:bg-surface-hover transition-colors",
                 rowIdx % 2 === 0 ? "bg-background" : "bg-surface",
-                row.isBold && "font-semibold border-t-2 border-b-2"
+                row.isBold && "font-semibold border-t-2 border-b-2",
+                row.isSummary && "border-t border-primary/20"
               )}
             >
               <td className={cn(
                 "px-4 py-3 border-r sticky left-0 z-10",
                 rowIdx % 2 === 0 ? "bg-background" : "bg-surface",
-                row.isBold && "font-bold"
+                row.isBold && "font-bold",
+                row.isSummary && "bg-primary/5 font-semibold text-primary"
               )}>
                 {row.label}
               </td>
@@ -99,9 +101,16 @@ export function QuarterlySummaryTable({ summaryData, selectedYears }: QuarterlyS
                     <React.Fragment key={year}>
                       <td
                         colSpan={4}
-                        className="px-2 py-3 text-center border-r font-bold bg-primary/10"
+                        className="px-3 py-3 text-center border-r bg-gradient-to-r from-primary/10 to-primary/5"
                       >
-                        {revenuTotal.toFixed(2)}
+                        <div className="inline-flex items-baseline gap-2">
+                          <span className="text-base font-bold text-primary">
+                            {revenuTotal.toFixed(2)}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            M
+                          </span>
+                        </div>
                       </td>
                     </React.Fragment>
                   );

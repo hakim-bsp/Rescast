@@ -124,6 +124,42 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         header: "Potentiel",
         cell: ({ row }) => `${row.original.potentiel.toFixed(0)}%`,
         size: 100
+      },
+      {
+        accessorKey: "debutTravaux",
+        header: "Début Travaux",
+        size: 120
+      },
+      {
+        accessorKey: "finTravaux",
+        header: "Fin Travaux",
+        size: 120
+      },
+      {
+        accessorKey: "NB",
+        header: "NB",
+        size: 80
+      },
+      {
+        accessorKey: "periodeAO",
+        header: "Période AO",
+        size: 120
+      },
+      {
+        accessorKey: "estimProjet",
+        header: "Estim. Projet M$",
+        cell: ({ row }) => row.original.estimProjet ? `${row.original.estimProjet.toFixed(2)}M$` : "",
+        size: 130
+      },
+      {
+        accessorKey: "Region",
+        header: "Région",
+        size: 120
+      },
+      {
+        accessorKey: "contractuelle",
+        header: "Mode Contractuel",
+        size: 150
       }
     ];
 

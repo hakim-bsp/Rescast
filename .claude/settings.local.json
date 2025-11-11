@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "mcp__ide__getDiagnostics",
-      "Bash(npm run build:dev:*)"
+      "Bash(npm run build:dev:*)",
+      "Bash(npm run build:dev:*:*)",
+      "Bash(npm run:*)"
     ],
     "deny": [],
     "ask": []
