@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/Filters/FilterPanel";
 import { useProjectsData } from "@/hooks/useProjectsData";
 import { useRequirements } from "@/hooks/useRequirements";
-import { exportToExcel } from "@/utils/exportToExcel";
+import { exportToExcel, exportSummaryToExcel } from "@/utils/exportToExcel";
+import { useSummary } from "@/hooks/useSummary";
 import toast, { Toaster } from "react-hot-toast";
 import { Download } from "lucide-react";
 
@@ -17,6 +18,7 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<"projects" | "summary">("projects");
   const { projects, filters, setFilters, clearFilters, loading } = useProjectsData();
   const { years, loading: requirementsLoading } = useRequirements();
+  const { summary } = useSummary();
 
   // Extract available years from API data
   const availableYears = useMemo(() =>
@@ -43,6 +45,20 @@ const Index = () => {
       toast.success("Data exported successfully!");
     } catch (error) {
       toast.error("Failed to export data");
+      console.error(error);
+    }
+  };
+
+  const handleSummaryExport = () => {
+    try {
+      if (!summary) {
+        toast.error("Summary data not loaded yet");
+        return;
+      }
+      exportSummaryToExcel(summary, selectedYears);
+      toast.success("Summary exported successfully!");
+    } catch (error) {
+      toast.error("Failed to export summary");
       console.error(error);
     }
   };
@@ -101,11 +117,17 @@ const Index = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            <YearSelector
-              availableYears={availableYears}
-              selectedYears={selectedYears}
-              onYearsChange={setSelectedYears}
-            />
+            <div className="flex items-center justify-between">
+              <YearSelector
+                availableYears={availableYears}
+                selectedYears={selectedYears}
+                onYearsChange={setSelectedYears}
+              />
+              <Button onClick={handleSummaryExport} variant="outline" size="sm">
+                <Download className="h-4 w-4 mr-2" />
+                Export to Excel
+              </Button>
+            </div>
             <SummaryDashboard selectedYears={selectedYears} />
           </div>
         )}
