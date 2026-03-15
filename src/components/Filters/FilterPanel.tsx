@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { X, Filter, ChevronDown, Search, Loader2 } from "lucide-react";
+import { X, Filter, ChevronDown, Search, Loader2, Calendar as CalendarIcon } from "lucide-react";
+import { format, parse } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,7 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FilterState, Category } from "@/types";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { FilterState } from "@/types";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useRequirements } from "@/hooks/useRequirements";
@@ -26,7 +29,7 @@ export function FilterPanel({
   onClearFilters
 }: FilterPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<string[]>(["status", "sector", "category"]);
+  const [expandedSections, setExpandedSections] = useState<string[]>(["status", "sector", "category", "division", "region", "dates"]);
 
   // Track pending filter changes locally
   const [pendingFilters, setPendingFilters] = useState<FilterState>(filters);
@@ -37,7 +40,7 @@ export function FilterPanel({
   }, [filters]);
 
   // Fetch requirements data from API
-  const { categories, sectors, statuses, loading: requirementsLoading } = useRequirements();
+  const { categories, sectors, statuses, divisions, regions, loading: requirementsLoading } = useRequirements();
 
   // Lock body scroll when panel is open
   useEffect(() => {
@@ -63,17 +66,26 @@ export function FilterPanel({
     (pendingFilters.status ? 1 : 0) +
     (pendingFilters.sectors ? 1 : 0) +
     (pendingFilters.categories ? 1 : 0) +
+    (pendingFilters.divisions ? 1 : 0) +
+    (pendingFilters.regions ? 1 : 0) +
+    (pendingFilters.debutTravaux ? 1 : 0) +
+    (pendingFilters.finTravaux ? 1 : 0) +
     (pendingFilters.searchText ? 1 : 0);
 
-  const categoryColors: Record<string, string> = {
-    "A": "bg-green-500",
-    "B": "bg-blue-500",
-    "C": "bg-yellow-500",
-    "D": "bg-orange-500",
-    "E": "bg-red-500",
-    "NB": "bg-gray-500",
-    "W": "bg-purple-500",
-    "L": "bg-indigo-500"
+  // Helper to convert string date (yyyy-MM-dd) to Date object
+  const parseDate = (dateStr: string): Date | undefined => {
+    if (!dateStr) return undefined;
+    try {
+      return parse(dateStr, "yyyy-MM-dd", new Date());
+    } catch {
+      return undefined;
+    }
+  };
+
+  // Helper to convert Date to string (yyyy-MM-dd)
+  const formatDate = (date: Date | undefined): string => {
+    if (!date) return "";
+    return format(date, "yyyy-MM-dd");
   };
 
   if (!isOpen) {
@@ -103,7 +115,7 @@ export function FilterPanel({
       />
 
       {/* Sidebar Panel with slide animation */}
-      <div className="fixed inset-y-0 right-0 w-full sm:w-[360px] bg-card border-l shadow-2xl z-50 animate-in slide-in-from-right duration-300 ease-out">
+      <div className="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-card border-l shadow-2xl z-50 animate-in slide-in-from-right duration-300 ease-out">
         {/* Custom Scrollbar Styling */}
         <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/30">
           <div className="p-4 space-y-4">
@@ -146,134 +158,313 @@ export function FilterPanel({
               </div>
             </div>
 
-            {/* Status Filter */}
-            <FilterSection
-              title="Status"
-              count={pendingFilters.status ? 1 : 0}
-              isExpanded={expandedSections.includes("status")}
-              onToggle={() => toggleSection("status")}
-            >
-              {requirementsLoading ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Loading statuses...
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <Select
-                    value={pendingFilters.status || undefined}
-                    onValueChange={(value) => setPendingFilters({ ...pendingFilters, status: value })}
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue placeholder="All Statuses" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statuses.map((status) => (
-                        <SelectItem key={status.id} value={status.id}>
-                          {status.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {pendingFilters.status && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setPendingFilters({ ...pendingFilters, status: "" })}
-                      className="h-6 w-full text-xs text-muted-foreground hover:text-foreground"
+            {/* Two-column grid for filter sections */}
+            <div className="grid grid-cols-2 gap-3">
+              {/* Status Filter */}
+              <FilterSection
+                title="Status"
+                count={pendingFilters.status ? 1 : 0}
+                isExpanded={expandedSections.includes("status")}
+                onToggle={() => toggleSection("status")}
+              >
+                {requirementsLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Select
+                      value={pendingFilters.status || undefined}
+                      onValueChange={(value) => setPendingFilters({ ...pendingFilters, status: value })}
                     >
-                      Clear
-                    </Button>
-                  )}
-                </div>
-              )}
-            </FilterSection>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statuses.map((status) => (
+                          <SelectItem key={status.id} value={status.id}>
+                            {status.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {pendingFilters.status && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPendingFilters({ ...pendingFilters, status: "" })}
+                        className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FilterSection>
 
-            {/* Sector Filter */}
-            <FilterSection
-              title="Sector"
-              count={pendingFilters.sectors ? 1 : 0}
-              isExpanded={expandedSections.includes("sector")}
-              onToggle={() => toggleSection("sector")}
-            >
-              {requirementsLoading ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Loading sectors...
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <Select
-                    value={pendingFilters.sectors || undefined}
-                    onValueChange={(value) => setPendingFilters({ ...pendingFilters, sectors: value })}
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue placeholder="All Sectors" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sectors.map((sector) => (
-                        <SelectItem key={sector.id} value={sector.id}>
-                          {sector.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {pendingFilters.sectors && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setPendingFilters({ ...pendingFilters, sectors: "" })}
-                      className="h-6 w-full text-xs text-muted-foreground hover:text-foreground"
+              {/* Sector Filter */}
+              <FilterSection
+                title="Sector"
+                count={pendingFilters.sectors ? 1 : 0}
+                isExpanded={expandedSections.includes("sector")}
+                onToggle={() => toggleSection("sector")}
+              >
+                {requirementsLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Select
+                      value={pendingFilters.sectors || undefined}
+                      onValueChange={(value) => setPendingFilters({ ...pendingFilters, sectors: value })}
                     >
-                      Clear
-                    </Button>
-                  )}
-                </div>
-              )}
-            </FilterSection>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sectors.map((sector) => (
+                          <SelectItem key={sector.id} value={sector.id}>
+                            {sector.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {pendingFilters.sectors && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPendingFilters({ ...pendingFilters, sectors: "" })}
+                        className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FilterSection>
 
-            {/* Category Filter */}
-            <FilterSection
-              title="Category"
-              count={pendingFilters.categories ? 1 : 0}
-              isExpanded={expandedSections.includes("category")}
-              onToggle={() => toggleSection("category")}
-            >
-              {requirementsLoading ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Loading categories...
-                </div>
-              ) : (
+              {/* Category Filter */}
+              <FilterSection
+                title="Category"
+                count={pendingFilters.categories ? 1 : 0}
+                isExpanded={expandedSections.includes("category")}
+                onToggle={() => toggleSection("category")}
+              >
+                {requirementsLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Select
+                      value={pendingFilters.categories || undefined}
+                      onValueChange={(value) => setPendingFilters({ ...pendingFilters, categories: value })}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {pendingFilters.categories && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPendingFilters({ ...pendingFilters, categories: "" })}
+                        className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FilterSection>
+
+              {/* Division Filter */}
+              <FilterSection
+                title="Division"
+                count={pendingFilters.divisions ? 1 : 0}
+                isExpanded={expandedSections.includes("division")}
+                onToggle={() => toggleSection("division")}
+              >
+                {requirementsLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Select
+                      value={pendingFilters.divisions || undefined}
+                      onValueChange={(value) => setPendingFilters({ ...pendingFilters, divisions: value })}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {divisions.map((division) => (
+                          <SelectItem key={division.id} value={division.id}>
+                            {division.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {pendingFilters.divisions && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPendingFilters({ ...pendingFilters, divisions: "" })}
+                        className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FilterSection>
+
+              {/* Region Filter */}
+              <FilterSection
+                title="Region"
+                count={pendingFilters.regions ? 1 : 0}
+                isExpanded={expandedSections.includes("region")}
+                onToggle={() => toggleSection("region")}
+              >
+                {requirementsLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground py-1">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading...
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Select
+                      value={pendingFilters.regions || undefined}
+                      onValueChange={(value) => setPendingFilters({ ...pendingFilters, regions: value })}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {regions.map((region) => (
+                          <SelectItem key={region.id} value={region.id}>
+                            {region.code}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {pendingFilters.regions && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPendingFilters({ ...pendingFilters, regions: "" })}
+                        className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </FilterSection>
+
+              {/* Début Travaux Date Picker */}
+              <FilterSection
+                title="Début Travaux"
+                count={pendingFilters.debutTravaux ? 1 : 0}
+                isExpanded={expandedSections.includes("dates")}
+                onToggle={() => toggleSection("dates")}
+              >
                 <div className="space-y-2">
-                  <Select
-                    value={pendingFilters.categories || undefined}
-                    onValueChange={(value) => setPendingFilters({ ...pendingFilters, categories: value })}
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue placeholder="All Categories" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {pendingFilters.categories && (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full h-8 justify-start text-left text-xs font-normal",
+                          !pendingFilters.debutTravaux && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                        {pendingFilters.debutTravaux
+                          ? format(parseDate(pendingFilters.debutTravaux)!, "dd/MM/yyyy")
+                          : "Pick a date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={parseDate(pendingFilters.debutTravaux)}
+                        onSelect={(date) => setPendingFilters({ ...pendingFilters, debutTravaux: formatDate(date) })}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {pendingFilters.debutTravaux && (
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setPendingFilters({ ...pendingFilters, categories: "" })}
-                      className="h-6 w-full text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => setPendingFilters({ ...pendingFilters, debutTravaux: "" })}
+                      className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
                     >
                       Clear
                     </Button>
                   )}
                 </div>
-              )}
-            </FilterSection>
+              </FilterSection>
+
+              {/* Fin Travaux Date Picker */}
+              <FilterSection
+                title="Fin Travaux"
+                count={pendingFilters.finTravaux ? 1 : 0}
+                isExpanded={expandedSections.includes("dates")}
+                onToggle={() => toggleSection("dates")}
+              >
+                <div className="space-y-2">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full h-8 justify-start text-left text-xs font-normal",
+                          !pendingFilters.finTravaux && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                        {pendingFilters.finTravaux
+                          ? format(parseDate(pendingFilters.finTravaux)!, "dd/MM/yyyy")
+                          : "Pick a date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={parseDate(pendingFilters.finTravaux)}
+                        onSelect={(date) => setPendingFilters({ ...pendingFilters, finTravaux: formatDate(date) })}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {pendingFilters.finTravaux && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPendingFilters({ ...pendingFilters, finTravaux: "" })}
+                      className="h-5 w-full text-[10px] text-muted-foreground hover:text-foreground"
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
+              </FilterSection>
+            </div>
 
             {/* Footer Actions */}
             <div className="pt-3 border-t space-y-2">
@@ -324,7 +515,7 @@ function FilterSection({
     <div className="border border-muted rounded-lg overflow-hidden hover:border-muted-foreground/30 transition-colors">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-3 hover:bg-muted/50 transition-all group"
+        className="w-full flex items-center justify-between p-2.5 hover:bg-muted/50 transition-all group"
       >
         <div className="flex items-center gap-1.5">
           <span className="font-semibold text-xs">{title}</span>
@@ -348,7 +539,7 @@ function FilterSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="px-3 pb-3 pt-2 border-t border-muted/50">
+          <div className="px-2.5 pb-2.5 pt-1.5 border-t border-muted/50">
             {children}
           </div>
         </div>

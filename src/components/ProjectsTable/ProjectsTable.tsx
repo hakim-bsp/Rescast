@@ -97,6 +97,23 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
         size: 150
       },
       {
+        accessorKey: "divisions",
+        header: "Divisions",
+        cell: ({ row }) => (
+          <div className="flex flex-wrap gap-1">
+            {row.original.divisions?.map((div, i) => (
+              <span
+                key={i}
+                className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium whitespace-nowrap"
+              >
+                {div}
+              </span>
+            ))}
+          </div>
+        ),
+        size: 180
+      },
+      {
         accessorKey: "noDossierInterne",
         header: "NO DOSSIER",
         size: 120
@@ -104,25 +121,25 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
       {
         accessorKey: "montant",
         header: "MONTANT M$",
-        cell: ({ row }) => `${row.original.montant.toFixed(2)}M$`,
+        cell: ({ row }) => `${Number(row.original.montant).toFixed(2)}M$`,
         size: 120
       },
       {
         accessorKey: "partCRT",
         header: "Part CRT",
-        cell: ({ row }) => `${row.original.partCRT.toFixed(0)}%`,
+        cell: ({ row }) => `${Number(row.original.partCRT).toFixed(0)}%`,
         size: 100
       },
       {
         accessorKey: "ponderation",
         header: "Pondération",
-        cell: ({ row }) => `${row.original.ponderation.toFixed(0)}%`,
+        cell: ({ row }) => `${Number(row.original.ponderation).toFixed(0)}%`,
         size: 100
       },
       {
         accessorKey: "potentiel",
         header: "Potentiel",
-        cell: ({ row }) => `${row.original.potentiel.toFixed(0)}%`,
+        cell: ({ row }) => `${Number(row.original.potentiel).toFixed(0)}%`,
         size: 100
       },
       {
@@ -148,7 +165,7 @@ export function ProjectsTable({ projects, selectedYears }: ProjectsTableProps) {
       {
         accessorKey: "estimProjet",
         header: "Estim. Projet M$",
-        cell: ({ row }) => row.original.estimProjet ? `${row.original.estimProjet.toFixed(2)}M$` : "",
+        cell: ({ row }) => row.original.estimProjet ? `${Number(row.original.estimProjet).toFixed(2)}M$` : "",
         size: 130
       },
       {

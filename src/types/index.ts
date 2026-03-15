@@ -2,7 +2,7 @@
 export interface ApiQuarter {
   id: string;
   year: number;
-  quart: string; // "Q1", "Q2", "Q3", "Q4"
+  quart: string;
   projection: number;
 }
 
@@ -17,6 +17,7 @@ export interface ApiProject {
   ponderation: number;
   potentiel: number;
   montant: number;
+  divisions: string[];
   debutTravaux: string;
   finTravaux: string;
   NB: string;
@@ -24,7 +25,7 @@ export interface ApiProject {
   estimProjet: number;
   Region: string;
   contractuelle: string;
-  client?: string; // Made optional in case it's not always present
+  client?: string;
   quarters: ApiQuarter[];
 }
 
@@ -48,11 +49,23 @@ export interface ApiYear {
   label: number;
 }
 
+export interface Division {
+  id: string;
+  label: string;
+}
+
+export interface Region {
+  id: string;
+  code: string;
+}
+
 export interface ApiRequirements {
   categories: ApiCategory[];
-  secteures: ApiSector[]; // Note: typo in API response "secteures"
+  secteures: ApiSector[];
   statuses: ApiStatus[];
   years: ApiYear[];
+  divisions: Division[];
+  regions: Region[];
 }
 
 export type Project = ApiProject;
@@ -60,11 +73,15 @@ export type Project = ApiProject;
 export type Category = string;
 
 export interface FilterState {
-  status: string; // Single status for API filtering
-  sectors: string; // Single sector for API filtering
-  categories: string; // Single category for API filtering
+  status: string;
+  sectors: string;
+  categories: string;
+  divisions: string;
+  regions: string;
+  debutTravaux: string;
+  finTravaux: string;
   searchText: string;
-  page: number; // For pagination
+  page: number;
 }
 
 export interface QuarterlyData {

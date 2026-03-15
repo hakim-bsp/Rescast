@@ -6,6 +6,10 @@ const initialFilters: FilterState = {
   status: "",
   sectors: "",
   categories: "",
+  divisions: "",
+  regions: "",
+  debutTravaux: "",
+  finTravaux: "",
   searchText: "",
   page: 1
 };
@@ -25,7 +29,11 @@ export function useProjectsData() {
           filters.searchText,
           filters.status,
           filters.categories,
-          filters.sectors
+          filters.sectors,
+          filters.divisions,
+          filters.regions,
+          filters.debutTravaux,
+          filters.finTravaux
         );
         setProjects(data);
       } catch (error) {
