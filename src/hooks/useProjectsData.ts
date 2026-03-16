@@ -11,11 +11,13 @@ const initialFilters: FilterState = {
   debutTravaux: "",
   finTravaux: "",
   searchText: "",
-  page: 1
+  page: 1,
+  perPage: 20
 };
 
 export function useProjectsData() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<FilterState>(initialFilters);
 
@@ -24,7 +26,7 @@ export function useProjectsData() {
     const loadProjects = async () => {
       try {
         setLoading(true);
-        const data = await fetchProjects(
+        const response = await fetchProjects(
           filters.page,
           filters.searchText,
           filters.status,
@@ -33,12 +35,15 @@ export function useProjectsData() {
           filters.divisions,
           filters.regions,
           filters.debutTravaux,
-          filters.finTravaux
+          filters.finTravaux,
+          filters.perPage
         );
-        setProjects(data);
+        setProjects(response.data);
+        setTotal(response.total);
       } catch (error) {
         console.error("Error loading projects:", error);
         setProjects([]);
+        setTotal(0);
       } finally {
         setLoading(false);
       }
@@ -63,6 +68,7 @@ export function useProjectsData() {
 
   return {
     projects,
+    total,
     filters,
     setFilters: updateFilters,
     clearFilters,

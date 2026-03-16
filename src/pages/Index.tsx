@@ -2,12 +2,14 @@ import { useState, useMemo, useEffect } from "react";
 import { TabNavigation } from "@/components/Layout/TabNavigation";
 import { YearSelector } from "@/components/Layout/YearSelector";
 import { ProjectsTable } from "@/components/ProjectsTable/ProjectsTable";
+import { TableSkeleton } from "@/components/ProjectsTable/TableSkeleton";
 import { SummaryDashboard } from "@/components/SummaryDashboard/SummaryDashboard";
+import { SummarySkeleton } from "@/components/SummaryDashboard/SummarySkeleton";
 import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/Filters/FilterPanel";
 import { useProjectsData } from "@/hooks/useProjectsData";
 import { useRequirements } from "@/hooks/useRequirements";
-import { exportToExcel, exportSummaryToExcel } from "@/utils/exportToExcel";
+import { exportToExcel, exportSummaryToExcel, fetchAllProjectsForExport } from "@/utils/exportToExcel";
 import { useSummary } from "@/hooks/useSummary";
 import toast, { Toaster } from "react-hot-toast";
 import { Download } from "lucide-react";
@@ -16,7 +18,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"projects" | "summary">("projects");
-  const { projects, filters, setFilters, clearFilters, loading } = useProjectsData();
+  const { projects, total, filters, setFilters, clearFilters, loading } = useProjectsData();
   const { years, loading: requirementsLoading } = useRequirements();
   const { summary } = useSummary();
 
@@ -39,12 +41,36 @@ const Index = () => {
     }
   }, [availableYears, selectedYears]);
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    const loadingToastId = toast.loading("Fetching all data for export...");
+
     try {
-      exportToExcel(projects);
-      toast.success("Data exported successfully!");
+      // Fetch all projects with progress updates
+      const allProjects = await fetchAllProjectsForExport(
+        {
+          searchText: filters.searchText,
+          status: filters.status,
+          categories: filters.categories,
+          sectors: filters.sectors,
+          divisions: filters.divisions,
+          regions: filters.regions,
+          debutTravaux: filters.debutTravaux,
+          finTravaux: filters.finTravaux,
+        },
+        (current, total) => {
+          toast.loading(`Fetching data: ${current} / ${total} projects...`, { id: loadingToastId });
+        }
+      );
+
+      // Update toast to show export is happening
+      toast.loading("Generating Excel file...", { id: loadingToastId });
+
+      // Export all data
+      exportToExcel(allProjects);
+
+      toast.success(`Successfully exported ${allProjects.length} projects!`, { id: loadingToastId });
     } catch (error) {
-      toast.error("Failed to export data");
+      toast.error("Failed to export data", { id: loadingToastId });
       console.error(error);
     }
   };
@@ -93,28 +119,23 @@ const Index = () => {
             />
 
             {loading ? (
-              <div className="flex items-center justify-center py-20">
-                <div className="text-center">
-                  <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-                  <p className="text-muted-foreground">Loading projects...</p>
-                </div>
-              </div>
+              <TableSkeleton />
             ) : (
               <>
-                <ProjectsTable projects={projects} selectedYears={selectedYears} />
-                <div className="text-sm text-muted-foreground text-center">
-                  Showing {projects.length} projects
-                </div>
+                <ProjectsTable
+                  projects={projects}
+                  selectedYears={selectedYears}
+                  currentPage={filters.page}
+                  totalProjects={total}
+                  perPage={filters.perPage}
+                  onPageChange={(page) => setFilters({ page })}
+                  onPerPageChange={(perPage: number) => setFilters({ perPage, page: 1 })}
+                />
               </>
             )}
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-muted-foreground">Loading summary data...</p>
-            </div>
-          </div>
+          <SummarySkeleton />
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between">

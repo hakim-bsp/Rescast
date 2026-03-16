@@ -29,6 +29,12 @@ export interface ApiProject {
   quarters: ApiQuarter[];
 }
 
+export interface ApiProjectsResponse {
+  success: boolean;
+  total: number;
+  data: ApiProject[];
+}
+
 export interface ApiCategory {
   id: string;
   label: string;
@@ -82,6 +88,7 @@ export interface FilterState {
   finTravaux: string;
   searchText: string;
   page: number;
+  perPage: number;
 }
 
 export interface QuarterlyData {

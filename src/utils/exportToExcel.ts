@@ -1,5 +1,6 @@
 import XLSX from "xlsx-js-style";
 import { Project, ApiSummary } from "@/types";
+import { fetchProjects } from "@/services/projectsService";
 
 const headerStyle = {
   font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11, name: "Calibri" },
@@ -34,6 +35,79 @@ const oddRowStyle = {
   font: { sz: 10, name: "Calibri" },
 };
 
+/**
+ * Fetch all projects data by making paginated requests
+ * @param filters Current filter values
+ * @param onProgress Optional callback to report progress
+ * @returns All projects data
+ */
+export async function fetchAllProjectsForExport(
+  filters: {
+    searchText: string;
+    status: string;
+    categories: string;
+    sectors: string;
+    divisions: string;
+    regions: string;
+    debutTravaux: string;
+    finTravaux: string;
+  },
+  onProgress?: (current: number, total: number) => void
+): Promise<Project[]> {
+  const perPage = 500;
+  let allProjects: Project[] = [];
+  let currentPage = 1;
+  let totalProjects = 0;
+
+  // Fetch first page to get total count
+  const firstResponse = await fetchProjects(
+    currentPage,
+    filters.searchText,
+    filters.status,
+    filters.categories,
+    filters.sectors,
+    filters.divisions,
+    filters.regions,
+    filters.debutTravaux,
+    filters.finTravaux,
+    perPage
+  );
+
+  allProjects = firstResponse.data;
+  totalProjects = firstResponse.total;
+
+  if (onProgress) {
+    onProgress(allProjects.length, totalProjects);
+  }
+
+  // Calculate total pages needed
+  const totalPages = Math.ceil(totalProjects / perPage);
+
+  // Fetch remaining pages
+  for (let page = 2; page <= totalPages; page++) {
+    const response = await fetchProjects(
+      page,
+      filters.searchText,
+      filters.status,
+      filters.categories,
+      filters.sectors,
+      filters.divisions,
+      filters.regions,
+      filters.debutTravaux,
+      filters.finTravaux,
+      perPage
+    );
+
+    allProjects = [...allProjects, ...response.data];
+
+    if (onProgress) {
+      onProgress(allProjects.length, totalProjects);
+    }
+  }
+
+  return allProjects;
+}
+
 export function exportToExcel(projects: Project[]) {
   const flatData = projects.map(project => {
     const base: any = {
@@ -44,6 +118,7 @@ export function exportToExcel(projects: Project[]) {
       "No dossier interne": project.noDossierInterne ?? "",
       "TITRE DU PROJET": project.titreProjet ?? "",
       "CLIENT": project.client ?? "",
+      "Divisions": project.divisions?.join(", ") ?? "",
       "MONTANT M$": project.montant ?? "",
       "Part CRT": project.partCRT != null ? `${project.partCRT.toFixed(0)}%` : "",
       "Pondération": project.ponderation != null ? `${project.ponderation.toFixed(0)}%` : "",
@@ -102,6 +177,7 @@ export function exportToExcel(projects: Project[]) {
     { wch: 15 }, // No dossier
     { wch: 40 }, // Titre
     { wch: 25 }, // Client
+    { wch: 30 }, // Divisions
     { wch: 12 }, // Montant
     { wch: 10 }, // Part CRT
     { wch: 12 }, // Pondération

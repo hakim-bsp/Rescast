@@ -1,4 +1,4 @@
-import { Project } from "@/types";
+import { type ApiProjectsResponse } from "@/types";
 import { getProjects } from "./ZohoService";
 
 /**
@@ -12,6 +12,7 @@ import { getProjects } from "./ZohoService";
  * @param region - Region filter
  * @param debutTravaux - Work start date filter
  * @param finTravaux - Work end date filter
+ * @param perPage - Number of items per page
  */
 export async function fetchProjects(
   page: number = 1,
@@ -22,10 +23,11 @@ export async function fetchProjects(
   division: string = "",
   region: string = "",
   debutTravaux: string = "",
-  finTravaux: string = ""
-): Promise<Project[]> {
+  finTravaux: string = "",
+  perPage: number = 20
+): Promise<ApiProjectsResponse> {
   try {
-    return await getProjects(page, search_term, status, category, sector, division, region, debutTravaux, finTravaux);
+    return await getProjects(page, search_term, status, category, sector, division, region, debutTravaux, finTravaux, perPage);
   } catch (error) {
     console.error("Error fetching projects:", error);
     throw error;

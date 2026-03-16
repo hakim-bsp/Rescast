@@ -1,4 +1,4 @@
-import { type ApiProject, type ApiRequirements, type ApiSummary } from "@/types"
+import { type ApiProject, type ApiProjectsResponse, type ApiRequirements, type ApiSummary } from "@/types"
 
 const ZOHO_DOMAIN = "https://creatorapp.zoho.com";
 const GET_PROJECTS = "GET_PROJECTS";
@@ -26,8 +26,8 @@ async function openUrl(direction: string) {
     });
 }
 
-export async function getProjects(page: number, search_term: string, status: string, category: string, sector: string, division: string, region: string, debutTravaux: string, finTravaux: string): Promise<ApiProject[]> {
-    const queryString = `page=${encodeURIComponent(page)}&search_term=${encodeURIComponent(search_term)}&status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&sector=${encodeURIComponent(sector)}&division=${encodeURIComponent(division)}&region=${encodeURIComponent(region)}&debutTravaux=${encodeURIComponent(debutTravaux)}&finTravaux=${encodeURIComponent(finTravaux)}`;
+export async function getProjects(page: number, search_term: string, status: string, category: string, sector: string, division: string, region: string, debutTravaux: string, finTravaux: string, perPage: number): Promise<ApiProjectsResponse> {
+    const queryString = `page=${encodeURIComponent(page)}&search_term=${encodeURIComponent(search_term)}&status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&sector=${encodeURIComponent(sector)}&division=${encodeURIComponent(division)}&region=${encodeURIComponent(region)}&debutTravaux=${encodeURIComponent(debutTravaux)}&finTravaux=${encodeURIComponent(finTravaux)}&perPage=${encodeURIComponent(perPage)}`;
     return ZohoInvokeApi({
        api_name: `${GET_PROJECTS}?${queryString}`,
        http_method: "GET"
